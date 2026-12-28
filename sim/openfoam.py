@@ -84,7 +84,7 @@ def solve(case, steps):
     return dict(iterations=n, settled='SIMPLE solution converged' in log, log=log)
 
 
-def flow(outline, re_number, work, fine=1., steps=1500, tol=1e-5, wall=.03):
+def flow(outline, re_number, work, fine=1., steps=4000, tol=1e-5, wall=.03):
     """Returns cell centres, u, v, p, drag coefficient and what it cost."""
     case = Path(work) / 'foam'
     case.mkdir(parents=True)
