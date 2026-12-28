@@ -2,7 +2,7 @@
 from pathlib import Path
 import jax, jax.numpy as jnp
 import numpy as np
-from . import net, train
+from . import net
 
 SIGN_X, SIGN_Y = jnp.array([1, 1, 1, 1, 1, -1.]), jnp.array([1, -1., 1, 1])
 
@@ -25,7 +25,7 @@ def _run(ps, x):
 class Networks:
     def __init__(self, files):
         self.files = [Path(f) for f in files]
-        ps = [train.load(f) for f in self.files]
+        ps = [net.load(f) for f in self.files]
         self.ps = jax.tree.map(lambda *a: jnp.stack(a), *ps)
 
     def __call__(self, x, batch=20):

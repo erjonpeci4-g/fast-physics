@@ -44,7 +44,7 @@ functions {{ drag {{ type forceCoeffs; libs (forces); patches ({wall_marker}); r
 ''')
 
 
-def numerics(case, tol, scheme='linearUpwind grad(U)'):
+def numerics(case, tol, scheme='linearUpwind grad(U)', relax=.95):
     write(case, 'system/fvSchemes', 'dictionary', f'''
 ddtSchemes {{ default steadyState; }}
 gradSchemes {{ default leastSquares; }}
@@ -54,10 +54,10 @@ interpolationSchemes {{ default linear; }}
 snGradSchemes {{ default corrected; }}
 ''')
     write(case, 'system/fvSolution', 'dictionary', f'''
-solvers {{ p {{ solver GAMG; smoother GaussSeidel; tolerance 1e-9; relTol 0.05; }}
+solvers {{ p {{ solver PCG; preconditioner DIC; tolerance 1e-9; relTol 0.1; }}
  U {{ solver smoothSolver; smoother symGaussSeidel; tolerance 1e-10; relTol 0.05; }} }}
 SIMPLE {{ consistent yes; nNonOrthogonalCorrectors 0; pRefCell 0; pRefValue 0; residualControl {{ p {tol}; U {tol}; }} }}
-relaxationFactors {{ equations {{ U 0.9; }} }}
+relaxationFactors {{ equations {{ U {relax}; }} }}
 ''')
 
 
@@ -84,7 +84,7 @@ def solve(case, steps):
     return dict(iterations=n, settled='SIMPLE solution converged' in log, log=log)
 
 
-def flow(outline, re_number, work, fine=1., steps=3000, tol=1e-5, wall=.03):
+def flow(outline, re_number, work, fine=1., steps=1500, tol=1e-5, wall=.03):
     """Returns cell centres, u, v, p, drag coefficient and what it cost."""
     case = Path(work) / 'foam'
     case.mkdir(parents=True)
@@ -102,6 +102,10 @@ def flow(outline, re_number, work, fine=1., steps=3000, tol=1e-5, wall=.03):
         frontAndBack=('type empty;', 'type empty;')))
     t1 = time.perf_counter()
     r = solve(case, steps)
+    if not r['settled']:                  # once more from the start, with smaller steps
+        sh('foamListTimes -rm; rm -rf postProcessing', case)
+        numerics(case, tol, relax=.8)
+        r = solve(case, steps)
     t2 = time.perf_counter()
     if not r['settled']:
         raise NotSteady(f'not settled after {r["iterations"]} steps')

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fast Physics</title>
+<style>
+@font-face{font-family:Barlow;font-weight:400;src:url(fonts/barlow-400.woff2)}
+@font-face{font-family:Barlow;font-weight:600;src:url(fonts/barlow-600.woff2)}
+:root{--case:#a3b3ab;--edge:#7f9188;--ink:#0f1715;--soft:#2f3d38;--tunnel:#101614;--air:#f3f6f2;--warm:#ff9a2e;--doubt:#ff4fb0;--plate:#f2f0e4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--case);color:var(--ink);font:400 18px/1.4 Barlow,"Bahnschrift","Segoe UI",sans-serif}
+main{max-width:1520px;margin:0 auto;padding:26px 32px 32px}
+header{display:flex;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:44px;line-height:1;margin:0;font-weight:600;letter-spacing:-.01em}
+header p{margin:0;font-size:21px;max-width:44em;flex:1 1 320px}
+button{font:600 18px/1 Barlow,"Bahnschrift",sans-serif;color:var(--ink);cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.draw{background:var(--plate);border:0;border-radius:999px;padding:17px 28px;font-size:20px;box-shadow:0 3px 0 var(--edge)}
+.draw:hover{background:#fff}
+.draw:active{transform:translateY(3px);box-shadow:none}
+.windows{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.windows.one{grid-template-columns:1fr}
+figure{margin:0;min-width:0}
+figcaption{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:20px;margin:0 6px 7px}
+figcaption span{font-weight:400}
+.glass{position:relative;border-radius:22px;overflow:hidden;background:var(--tunnel);box-shadow:0 0 0 7px var(--edge),0 0 0 9px #64756d}
+.windows.one .glass{max-width:1100px;margin:auto}
+.windows.one figcaption{max-width:1100px;margin-inline:auto}
+canvas{display:block;width:100%;aspect-ratio:2/1;touch-action:none}
+.hint{position:absolute;inset:0;display:grid;place-items:center;color:var(--air);font-size:24px;text-align:center;pointer-events:none;padding:20px}
+.key{display:flex;gap:26px;flex-wrap:wrap;margin:22px 6px 0;font-size:17px}
+.key span{display:flex;align-items:center;gap:9px}
+.key i{width:34px;height:15px;border-radius:4px;background:var(--tunnel);position:relative;overflow:hidden}
+.k-air::after{content:"";position:absolute;left:4px;right:4px;top:6px;height:3px;border-radius:2px;background:var(--air)}
+.key .k-warm{background:linear-gradient(90deg,var(--tunnel),#a8430f,var(--warm),#ffe2a8)}
+.key .k-doubt{background:repeating-linear-gradient(135deg,var(--doubt) 0 3px,var(--tunnel) 3px 8px)}
+.bench{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px 40px;margin-top:22px;align-items:start}
+.verdict{background:var(--plate);border-radius:14px;padding:18px 22px;min-height:132px}
+.verdict h2{margin:0 0 4px;font-size:26px;line-height:1.15;font-weight:600}
+.verdict.doubt{box-shadow:inset 9px 0 0 var(--doubt);padding-left:30px}
+.verdict p{margin:4px 0 0}
+.dials{display:grid;gap:14px;padding:4px 6px}
+label{display:grid;grid-template-columns:1fr auto;font-weight:600;font-size:19px}
+output{font-weight:400}
+input[type=range]{grid-column:1/-1;width:100%;height:34px;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--soft)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--soft)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--plate);border:3px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:25px;height:25px;border-radius:50%;background:var(--plate);border:3px solid var(--ink)}
+.shapes{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;align-items:center}
+.shapes h2{font-size:19px;font-weight:600;margin:0 8px 0 6px}
+.shapes button{background:none;border:2px solid var(--edge);border-radius:12px;padding:8px 14px 8px 9px;display:flex;align-items:center;gap:9px;font-weight:400}
+.shapes button:hover{border-color:var(--ink)}
+.shapes button[aria-pressed=true]{background:var(--ink);color:var(--plate);border-color:var(--ink)}
+.shapes svg{width:32px;height:32px;fill:currentColor}
+[hidden]{display:none!important}
+@media(max-width:820px){main{padding:18px 16px 28px}h1{font-size:36px}header{gap:12px}header p{font-size:19px;flex-basis:100%}.draw{width:100%}
+.windows,.bench{grid-template-columns:1fr}.windows{gap:24px}.key{gap:10px 20px}.shapes h2{width:100%}.shapes button{padding:7px 11px 7px 7px}.hint{font-size:19px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Fast Physics</h1>
+  <p>Draw a small warm part and see how air and heat move around it, without waiting for a simulation.</p>
+  <button class="draw" id="draw">Draw a shape</button>
+</header>
+
+<section class="windows" id="windows" aria-live="off">
+  <figure><figcaption>Fast estimate <span id="t1"></span></figcaption>
+    <div class="glass"><canvas id="c1" role="img" aria-label="Estimated air and heat around the shape"></canvas><div class="hint" id="hint" hidden></div></div></figure>
+  <figure id="simbox"><figcaption>Full simulation <span id="t2"></span></figcaption>
+    <div class="glass"><canvas id="c2" role="img" aria-label="Simulated air and heat around the same shape"></canvas></div></figure>
+</section>
+
+<div class="key"><span><i class="k-air"></i>moving air</span><span><i class="k-warm"></i>heat</span><span><i class="k-doubt"></i>don't trust this spot</span></div>
+
+<nav class="shapes" id="shapes" aria-label="Examples"><h2>Use an example</h2></nav>
+
+<section class="bench">
+  <div class="verdict" id="verdict" aria-live="polite"><h2 id="say"></h2><p id="more"></p><p id="cool"></p></div>
+  <div class="dials">
+    <label>Wind<output id="windout"></output><input type="range" id="wind" min="0" step="1"></label>
+    <label>Part is warmer than the air by<output id="warmout"></output><input type="range" id="warm" min="5" max="40" step="1" value="30"></label>
+  </div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id), NX=192, NY=96, X0=-1.5, X1=4.5, Y0=-1.5, Y1=1.5
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
+let stops=[], examples=[], pick={example:null,points:null}, now=null, asked=0, drawing=null
+
+const half=new Float32Array(65536)
+for(let i=0;i<65536;i++){const s=i>>15?-1:1,e=(i>>10)&31,f=i&1023;half[i]=s*(e==0?f*2**-24:e==31?0:(1+f/1024)*2**(e-15))}
+const unpack=b=>{const s=atob(b),n=s.length/2,a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=half[s.charCodeAt(2*i)|s.charCodeAt(2*i+1)<<8];return a}
+
+const glow=[[16,22,20],[58,30,16],[168,67,15],[255,154,46],[255,226,168]]
+function warmth(t){t=Math.max(0,Math.min(1,t))**.8*(glow.length-1);const i=Math.min(glow.length-2,t|0),f=t-i;return glow[i].map((c,k)=>c+(glow[i+1][k]-c)*f)}
+
+class Tunnel{
+  constructor(c){this.c=c;this.g=c.getContext('2d');this.smoke=[];this.field=null;this.size()}
+  size(){const r=Math.min(2,devicePixelRatio||1),w=this.c.clientWidth||600;this.c.width=w*r;this.c.height=w*r/2;this.s=this.c.width/(X1-X0);this.back=null}
+  px(x,y){return[(x-X0)*this.s,(Y1-y)*this.s]}
+  show(f,outline,warm,doubt,limit){Object.assign(this,{field:f,outline,warm,doubt,limit,back:null});if(!this.smoke.length||calm)this.seed()}
+  seed(){this.smoke=Array.from({length:230},()=>this.puff(Math.random()*(X1-X0)+X0))}
+  puff(x){return{x,y:Y0+(Math.floor(Math.random()*30)+.5)*(Y1-Y0)/30,t:[],age:0}}
+  at(a,x,y){const i=(x-X0)/(X1-X0)*NX-.5,j=(y-Y0)/(Y1-Y0)*NY-.5,i0=Math.max(0,Math.min(NX-2,Math.floor(i))),j0=Math.max(0,Math.min(NY-2,Math.floor(j))),
+    f=Math.max(0,Math.min(1,i-i0)),g=Math.max(0,Math.min(1,j-j0)),k=j0*NX+i0
+    return(a[k]*(1-f)+a[k+1]*f)*(1-g)+(a[k+NX]*(1-f)+a[k+NX+1]*f)*g}
+  path(g){g.beginPath();this.outline.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](...this.px(x,y)));g.closePath()}
+  paint(){
+    const o=document.createElement('canvas');o.width=this.c.width;o.height=this.c.height;const g=o.getContext('2d')
+    const small=document.createElement('canvas');small.width=NX;small.height=NY;const im=new ImageData(NX,NY)
+    for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=(NY-1-j)*NX+i,c=warmth(this.field.T[k]*(.45+.55*this.warm/40)),q=4*(j*NX+i);im.data.set([c[0],c[1],c[2],255],q)}
+    small.getContext('2d').putImageData(im,0,0);g.imageSmoothingQuality='high';g.drawImage(small,0,0,o.width,o.height)
+    this.mask=null
+    if(this.doubt){
+      const m=document.createElement('canvas');m.width=NX;m.height=NY;const md=new ImageData(NX,NY)
+      for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const d=this.doubt[(NY-1-j)*NX+i];md.data[4*(j*NX+i)+3]=Math.max(0,Math.min(1,(d/this.limit-.9)/.2))*255}
+      m.getContext('2d').putImageData(md,0,0)
+      const h=document.createElement('canvas');h.width=o.width;h.height=o.height;const q=h.getContext('2d'),step=this.s*.085
+      q.strokeStyle='#ff4fb0';q.lineWidth=step*.3
+      for(let x=-o.height;x<o.width;x+=step){q.beginPath();q.moveTo(x,o.height);q.lineTo(x+o.height,0);q.stroke()}
+      q.globalCompositeOperation='destination-in';q.drawImage(m,0,0,o.width,o.height);this.mask=h}
+    this.back=o}
+  frame(dt){
+    if(!this.field)return;if(!this.back)this.paint()
+    const g=this.g,{u,v}=this.field;g.drawImage(this.back,0,0);g.lineCap='round';g.lineWidth=this.s*.013
+    for(const p of this.smoke){
+      const rounds=calm?26:1
+      for(let r=0;r<rounds;r++){
+        const a=this.at(u,p.x,p.y),b=this.at(v,p.x,p.y),h=(calm?.03:dt)*1.1;p.x+=a*h;p.y+=b*h;p.age+=dt
+        p.t.push(p.x,p.y);if(p.t.length>52)p.t.splice(0,2)
+        if(p.x>X1||p.y>Y1||p.y<Y0||Math.hypot(a,b)<.012||p.age>14)Object.assign(p,this.puff(X0+Math.random()*.1))}
+      const t=p.t;for(let i=2;i<t.length;i+=4){g.strokeStyle=`rgba(243,246,242,${.62*i/t.length})`;g.beginPath();g.moveTo(...this.px(t[i-2],t[i-1]));g.lineTo(...this.px(t[i],t[i+1]));if(t[i+2]!==undefined)g.lineTo(...this.px(t[i+2],t[i+3]));g.stroke()}}
+    if(this.mask)g.drawImage(this.mask,0,0)
+    this.path(g);const c=warmth(.45+.55*this.warm/40);g.fillStyle=`rgb(${c})`;g.fill();g.lineWidth=this.s*.02;g.strokeStyle='#fff6e2';g.stroke()}
+}
+const est=new Tunnel($('c1')),sim=new Tunnel($('c2'))
+
+function sketch(){
+  const g=est.g;g.fillStyle='#101614';g.fillRect(0,0,est.c.width,est.c.height)
+  if(drawing.length>1){g.beginPath();drawing.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x*est.c.width,y*est.c.height));g.closePath();g.fillStyle='rgba(255,154,46,.35)';g.fill();g.strokeStyle='#ffe2a8';g.lineWidth=4;g.stroke()}}
+
+let last=0
+function loop(t){const dt=Math.min(.04,(t-last)/1000);last=t
+  if(drawing)sketch();else{est.frame(dt);if(!$('simbox').hidden)sim.frame(dt)}
+  if(!calm||drawing)requestAnimationFrame(loop)}
+const redraw=()=>{if(calm)requestAnimationFrame(loop)}
+
+const secs=s=>s<1?`${Math.max(1,Math.round(s*100))/100} s`:`${Math.round(s)} s`
+const pct=v=>{v=Math.abs(v)*100;return v<1?'under 1%':`${Math.round(v)}%`}
+
+function words(){
+  $('windout').textContent=`${stops[+$('wind').value]} m/s`;$('warmout').textContent=`${$('warm').value} °C`
+  if(!now)return
+  const mw=now.heat*$('warm').value,r=now.against_round,s=now.simulation
+  $('verdict').className='verdict'+(now.trusted?'':' doubt')
+  $('say').textContent=now.trusted?'You can trust this estimate':"Don't rely on this one"
+  let more=now.trusted?(now.marks?'Only the striped spots are unsure.':'')
+    :"The network has not seen anything close enough. Run the full simulation before you decide."
+  if(s)more+=` Compared with the simulation, the wind is off by ${pct(s.off_wind)} and the heat by ${pct(s.off_heat)}.`
+  $('more').textContent=more.trim()
+  $('cool').textContent=`It sheds ${mw.toFixed(mw<10?1:0)} milliwatts per millimetre of depth, ${Math.abs(r)<.01?'the same as':pct(r)+(r>0?' more than':' less than')} a round part of the same size.`}
+
+async function ask(){
+  const n=++asked,body={stop:+$('wind').value,...(pick.example?{example:pick.example}:{points:pick.points})}
+  let r;try{r=await(await fetch('api/estimate',{method:'POST',body:JSON.stringify(body)})).json()}catch{r={error:'The app has stopped. Start it again with python start.py.'}}
+  if(n!=asked)return
+  if(r.error){now=null;$('verdict').className='verdict';$('say').textContent=r.error;$('more').textContent=$('cool').textContent='';if(pick.points)startDrawing(true);return}
+  now=r;const warm=+$('warm').value,f=k=>({u:unpack(k.u),v:unpack(k.v),T:unpack(k.T)}),doubt=unpack(r.doubt)
+  now.marks=doubt.some(d=>d>r.limit)
+  $('simbox').hidden=!r.simulation;$('windows').className='windows'+(r.simulation?'':' one');est.size();sim.size()
+  est.show(f(r),r.outline,warm,doubt,r.limit);if(r.simulation){sim.show(f(r.simulation),r.outline,warm);$('t2').textContent=secs(r.simulation.seconds)}
+  $('t1').textContent=secs(r.seconds);words();redraw()}
+
+function choose(id){pick={example:id,points:null};stopDrawing();mark();ask()}
+function mark(){document.querySelectorAll('#shapes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id==pick.example&&!drawing))}
+function startDrawing(keep){drawing=[];$('hint').hidden=false;$('hint').textContent='Draw around the outline with your finger or mouse. The wind blows from the left.'
+  $('simbox').hidden=true;$('windows').className='windows one';est.size();$('t1').textContent='';$('draw').textContent='Back to the examples'
+  if(!keep){$('say').textContent='Draw your part';$('more').textContent='It is treated as 1 millimetre across, whatever size you draw it.';$('cool').textContent='';$('verdict').className='verdict'}
+  mark();redraw()}
+function stopDrawing(){drawing=null;$('hint').hidden=true;$('draw').textContent='Draw a shape'}
+$('draw').onclick=()=>drawing?choose(pick.example||examples[0].id):startDrawing()
+const c1=$('c1'),where=e=>{const b=c1.getBoundingClientRect();return[(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height]}
+let down=false
+c1.onpointerdown=e=>{if(!drawing)return;down=true;c1.setPointerCapture(e.pointerId);drawing=[where(e)];$('hint').hidden=true}
+c1.onpointermove=e=>{if(down&&drawing)drawing.push(where(e))}
+c1.onpointerup=c1.onpointercancel=()=>{if(!down||!drawing)return;down=false
+  pick={example:null,points:drawing.map(([x,y])=>[x*2,1-y])};stopDrawing();mark();$('draw').textContent='Draw another shape';ask()}
+$('wind').oninput=()=>{words();clearTimeout(ask.t);if(!drawing)ask.t=setTimeout(ask,60)}
+$('warm').oninput=()=>{const w=+$('warm').value;est.warm=sim.warm=w;est.back=sim.back=null;words();redraw()}
+addEventListener('resize',()=>{est.size();sim.size();redraw()})
+
+fetch('api/state').then(r=>r.json()).then(s=>{stops=s.stops;examples=s.examples;$('wind').max=stops.length-1;$('wind').value=2
+  for(const e of examples){const b=document.createElement('button');b.dataset.id=e.id
+    b.innerHTML=`<svg viewBox="-.6 -.6 1.2 1.2" aria-hidden="true"><path d="M${e.outline.map(([x,y])=>x+' '+-y).join('L')}Z"/></svg>`;b.append(e.name);b.onclick=()=>choose(e.id);$('shapes').append(b)}
+  choose(examples[0].id);requestAnimationFrame(loop)})
+</script>
+</body>
+</html>

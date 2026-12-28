@@ -3,6 +3,7 @@
 python -m sim.run_cases                 all cases with OpenFOAM and FEniCSx      -> data/cases/<id>.npz
 python -m sim.run_cases --check         a fixed subset again with SU2 and Elmer  -> data/checks/<id>.npz
 python -m sim.run_cases --coarse        test cases on coarser meshes, to compare speed at equal error -> data/coarse/
+python -m sim.run_cases --examples      the shapes shown in the app at every speed of its dial
 """
 import argparse, json, tempfile, time
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -10,7 +11,7 @@ from multiprocessing import get_context
 from pathlib import Path
 import numpy as np
 from . import grid
-from .shapes import cases
+from .shapes import cases, example_cases
 
 DATA = Path('data')
 
@@ -76,6 +77,7 @@ def one(case, mode, folder, fine):
 def main():
     a = argparse.ArgumentParser()
     a.add_argument('--check', action='store_true')
+    a.add_argument('--examples', action='store_true')
     a.add_argument('--coarse', type=float, nargs='*')
     a.add_argument('--workers', type=int, default=3)
     a.add_argument('--limit', type=int)
@@ -87,6 +89,8 @@ def main():
         pick = [c for c in todo if (c['split'] == 'train' and int(c['shape'][-2:]) % 6 == 0 and c['id'].endswith('-0'))
                 or (c['split'] == 'test' and c['id'].endswith(f"-{int(c['shape'][-2:]) % 3}"))]
         jobs = [(c, 'check', DATA / 'checks', 1.) for c in pick]
+    elif a.examples:
+        jobs = [(c, 'main', DATA / 'examples', 1.) for c in example_cases()]
     elif a.coarse is not None:
         jobs = [(c, 'coarse', DATA / f'coarse/{f}', f) for f in a.coarse for c in todo if c['split'] == 'test']
     else:

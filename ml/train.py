@@ -103,19 +103,8 @@ def main():
                 print(json.dumps({k: round(v, 5) for k, v in log[-1].items()}), flush=True)
                 (d / 'log.json').write_text(json.dumps(log))
                 (d / 'resume.pkl').write_bytes(pickle.dumps((jax.tree.map(np.asarray, state), n + 1, log)))
-        save(state[2], d / 'weights.npz', dict(vars(a), seed=seed, train_cases=len(rows), seconds=log[-1]['s']))
+        net.save(state[2], d / 'weights.npz', dict(vars(a), seed=seed, train_cases=len(rows), seconds=log[-1]['s']))
         (d / 'resume.pkl').unlink(missing_ok=True)
-
-
-def save(p, path, info):
-    leaves = jax.tree_util.tree_flatten_with_path(p)[0]
-    np.savez(path, info=json.dumps(info), **{jax.tree_util.keystr(k): np.asarray(v, 'f4') for k, v in leaves})
-
-
-def load(path):
-    z = np.load(path)
-    like = jax.eval_shape(net.init, jax.random.key(0))
-    return jax.tree_util.tree_map_with_path(lambda k, _: jnp.asarray(z[jax.tree_util.keystr(k)]), like)
 
 
 if __name__ == '__main__':

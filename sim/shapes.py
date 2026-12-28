@@ -127,6 +127,37 @@ def cases(seed=2026):
     return out
 
 
+# What the app offers. Speeds in metres per second for a part of 1 mm; Re = speed x 0.001 / 0.000015.
+STOPS = (.08, .12, .18, .26, .36, .5, .62)          # .26 lies in the gap of the training speeds, .62 beyond them
+
+
+def re_of(wind):
+    return wind * 1e-3 / 1.5e-5
+
+
+def examples():
+    a = np.linspace(-np.pi / 2, np.pi / 2, 49)
+    t = np.linspace(0, 2 * np.pi, 96, endpoint=False)
+    x = (1 - np.cos(np.linspace(0, np.pi, 40))) / 2 * .97
+    y = 1.2 * (.2969 * np.sqrt(x) - .126 * x - .3516 * x**2 + .2843 * x**3 - .1015 * x**4)
+    w = .3
+    plus = np.concatenate([turn(np.array([[1, -w], [1, w], [w, w]]), k * np.pi / 2) for k in range(4)])
+    s = np.arange(10) * np.pi / 5
+    return dict(round=normalise(np.c_[np.cos(t), np.sin(t)]),
+                chip=normalise(turn(np.array([[-1, -.55], [1, -.55], [1, .55], [-1, .55]]), .3)),
+                wing=normalise(turn(np.r_[np.c_[x, -y], np.c_[x, y][-1:0:-1]], -.2)),
+                wedge=normalise([[-.6, 0], [.6, -.6], [.6, .6]]),
+                moon=normalise(turn(np.c_[np.cos(a), np.sin(a)], np.pi)),
+                plus=normalise(turn(plus, .35)),
+                star=normalise(turn(np.c_[np.cos(s), np.sin(s)] * np.where(np.arange(10) % 2, .5, 1)[:, None], .2)),
+                arrow=normalise(turn(np.array([[1, 0], [-.8, .75], [-.3, 0], [-.8, -.75]]), np.pi)))
+
+
+def example_cases():
+    return [dict(id=f'{n}-{k}', split='example', family=n, shape=n, speed=str(w), re=re_of(w), outline=p.tolist())
+            for n, p in examples().items() for k, w in enumerate(STOPS)]
+
+
 if __name__ == '__main__':
     import collections
     c = cases()

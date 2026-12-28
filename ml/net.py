@@ -1,6 +1,8 @@
 """The network: a U-Net written directly in JAX. Input: the shape and the speed. Output: air speed (two directions), pressure,
 temperature, and two totals (drag, heat lost)."""
+import json
 import jax, jax.numpy as jnp
+import numpy as np
 from jax import lax
 
 WIDTHS = (24, 48, 80, 112, 128)
@@ -73,3 +75,14 @@ def init(key, inputs=6, outputs=4, widths=WIDTHS):
 
 def size(p):
     return sum(a.size for a in jax.tree.leaves(p))
+
+
+def save(p, path, info):
+    leaves = jax.tree_util.tree_flatten_with_path(p)[0]
+    np.savez(path, info=json.dumps(info), **{jax.tree_util.keystr(k): np.asarray(v, 'f4') for k, v in leaves})
+
+
+def load(path):
+    z = np.load(path)
+    like = jax.eval_shape(init, jax.random.key(0))
+    return jax.tree_util.tree_map_with_path(lambda k, _: jnp.asarray(z[jax.tree_util.keystr(k)], 'f4'), like)
