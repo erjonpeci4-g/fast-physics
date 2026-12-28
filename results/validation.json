@@ -170,7 +170,7 @@
     "elmer": 3.3
    }
   },
-  "cylinder, re=40, fine=2.0": "FAILED NotSteady: not settled after 3000 steps",
+  "cylinder, re=40, fine=2.0": "FAILED NotSteady: not settled after 4000 steps",
   "open air cylinder, re=40": {
    "cells": 21014,
    "openfoam_cd": 1.508455787,

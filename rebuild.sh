@@ -8,6 +8,7 @@ sims() { until ./solvers.sh python -u -m sim.run_cases "$@" 2>&1 | tee -a sims.l
 sims
 sims --examples
 sims --check
+sims --coarse .5 .35 .25 .18
 ./solvers.sh python -m sim.compare
 ./gpu_run.sh python -m ml.baselines
 ./train_all.sh
