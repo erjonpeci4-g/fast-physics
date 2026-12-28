@@ -34,6 +34,7 @@ Different here: (1) every kind of data has a second, independent solver, so ther
 - OpenFOAM stops when both residuals are under 1e-5. Going on to 1e-6 changed drag by less than 0.005% on two cases.
 
 - OpenFOAM's pressure solver was changed from GAMG to PCG with looser inner steps after 38 cases: 40% less processor time, drag the same within 0.02%. The first 38 cases were kept.
+- Look: claimed in `Projects/DESIGNS.md` on 28 Dec: a wind tunnel running edge to edge across an olive page. The first grey-green version was dropped for being too close to contract-reader.
 
 ## Licences
 OpenFOAM GPL-3.0, SU2 LGPL-2.1, FEniCSx LGPL-3.0, Elmer GPL-2.0 (solver LGPL-2.1), Gmsh GPL-2.0, JAX and Optax Apache-2.0, NumPy and SciPy BSD. They run in containers and are not shipped in the zip. All data was simulated here.
