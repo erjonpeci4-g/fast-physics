@@ -51,3 +51,9 @@ OpenFOAM GPL-3.0, SU2 LGPL-2.1, FEniCSx LGPL-3.0, Elmer GPL-2.0 (solver LGPL-2.1
 - Fixed for the final training before it began: 150 epochs, learning rate 0.002, warm-up 200 steps, clipping at 1, averaging of weights 0.998, three seeds.
 - **Solvers against published values** (round part, walls moved far away): drag 2.01 (OpenFOAM) and 2.02 (SU2) at Re 20, published 2.00 to 2.06; 1.51 and 1.52 at Re 40, published 1.50 to 1.54. Heat (Nusselt number) 2.44 from both at Re 20, published 2.43 to 2.46; 3.25 from both at Re 40, published 3.20 to 3.26. On the finest mesh at Re 40 OpenFOAM did not settle; the three coarser ones agree within 1%.
 - **A coarse simulation is a strong rival.** With a quarter of the triangles (about 2,200) the same solvers are off by only 0.69% wind and 0.39% heat. That is the one to compare speed with.
+- **Instability, as a labelled experiment** (`ml/unstable.py`, 6 settings, 2 seeds, 30 epochs, `results/instability.json`). Training did not blow up by itself at the learning rate in use (0.002), so it was provoked with one six times higher.
+  - High rate, no protection: the loss jumped to between 4 and 18 billion; the wind error ended at 13% and 25%.
+  - Warm-up alone only delayed it: it learned for a few epochs, then blew up as the rate reached its peak (25% and 27%).
+  - Clipping alone did not stop the jump but let the network recover (3.4% and 3.5%). Both together: 3.1% and 5.0%.
+  - Lower rate with both: never above a loss of 3.1, ended at 0.9% and 0.9%. Without protection at that rate: 1.1% and 1.2%.
+  - So the cause was the learning rate, and lowering it was the fix. Clipping limits the damage and warm-up alone does not. The trap: after a blow-up the loss curve comes back down and looks healthy at the end, but the network is three to five times worse. The largest gradient of every epoch is logged for that reason.
