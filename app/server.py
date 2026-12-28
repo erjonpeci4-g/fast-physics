@@ -109,8 +109,9 @@ class App:
             raise Unusable('That wind speed is not on the dial.')
         if q.get('example') in self.examples:
             r = self.estimate(self.examples[q['example']], stop)
-            return dict(r, simulation=self.simulated(q['example'], stop, r))
-        return dict(self.estimate(clean(q['points']), stop), simulation=None)
+            s = self.simulated(q['example'], stop, r)
+            return dict(r, simulation=s, swinging=s is None)       # the study found no steady flow there
+        return dict(self.estimate(clean(q['points']), stop), simulation=None, swinging=False)
 
 
 def make_handler(app):

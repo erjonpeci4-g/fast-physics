@@ -43,11 +43,9 @@ OpenFOAM GPL-3.0, SU2 LGPL-2.1, FEniCSx LGPL-3.0, Elmer GPL-2.0 (solver LGPL-2.1
 - **Elmer said "ALL DONE" and returned zero everywhere.** The equation was attached to body 1, but the mesh called it 9. The exact-answer check caught it (100% off). The code now reads the body number and refuses an empty field.
 - **The simulation run stalled at 96 cases without an error.** Its three workers retired after 20 cases each and were not replaced (`ProcessPoolExecutor` with `max_tasks_per_child`). Found because no new file had appeared for 18 minutes. It now uses `multiprocessing.Pool`.
 
-## Where it stands (28 Dec, 17:35), and how to go on
-Done: solvers built and checked (`results/validation.json`), case runner, network, baselines, warning, scoring, app page, tests that need no network. JAX sees the card in its container.
-Not done, in order:
-1. `python -m sim.run_cases` until all 585 are there, then `--examples`, `--check`, `--coarse .5 .35 .25 .18` (all inside `./solvers.sh`, all resumable).
-2. `python -m sim.validate open` and the two refined Re 40 cylinders again (`cylinder re=40 fine=1.41`, `fine=2.0`: they failed under the older, stricter stopping rule).
-3. `sim.compare`, `ml.baselines`, training (`no-<family>` x5, `final`), `ml.trust`, `ml.score` once, `sim.bench` and `ml.bench` on a quiet laptop. Order as in `rebuild.sh`. The training code has never run to the end yet.
-4. A real training instability, or a clearly labelled experiment. A second run to show it repeats.
-5. `ml.export`, look at the app with the real networks, README, SKILLS, EXPLAIN, `handoff/`, zip tested from an empty folder.
+## Results on the way
+- **573 of 585 cases have a steady answer.** 12 never settled in 4,000 steps, twice, with two settings: 8 test cases at Re 39 to 44 and 4 training triangles. In the two looked at closely, drag kept swinging, so the wake itself swings and there is no steady picture. They are left out and counted, not hidden. An earlier limit of 1,500 steps had also thrown out one slow but steady case (plus two examples); those were run again.
+- **Two solvers, same cases (75):** wind differs by 0.42% of the wind speed on average (worst case 0.79%), heat by 0.05% (worst 0.11%). Total heat lost differs by 0.14%, drag by 3.9% on average and 11% for one sharp triangle: drag depends on the pressure right at the corners, so drag is not shown in the app.
+- **Baselines on validation:** nearest known cases 5.2% wind, 1.6% heat. The smooth fit (PCA and kernel ridge) is much stronger, so it is the one to beat. Its first grid had the best setting at the edge, so the grid was made wider.
+- First 60-epoch trial of the network, no protection: validation wind error 0.76%, heat 0.43%, five minutes of training. No instability by itself at that learning rate.
+- Fixed for the final training before it began: 150 epochs, learning rate 0.002, warm-up 200 steps, clipping at 1, averaging of weights 0.998, three seeds.

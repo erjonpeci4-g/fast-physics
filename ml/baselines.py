@@ -51,6 +51,8 @@ class Nearest:
 
 
 class Smooth:
+    known = None
+
     def __init__(self, x, y, parts, weight, width, ridge):
         s, r = look(x)
         self.weight, self.width = weight, width
@@ -58,7 +60,9 @@ class Smooth:
         flat = y.reshape(len(y), -1)
         self.mean = flat.mean(0)
         g = flat - self.mean
-        val, vec = np.linalg.eigh(g @ g.T)
+        if Smooth.known is None or Smooth.known[0] is not y:             # the slow part, the same for every setting
+            Smooth.known = (y, *np.linalg.eigh(g @ g.T))
+        _, val, vec = Smooth.known
         keep = np.argsort(-val)[:parts]
         coef = vec[:, keep] * np.sqrt(val[keep].clip(1e-12))
         self.basis = (vec[:, keep] / np.sqrt(val[keep].clip(1e-12))).T @ g
@@ -88,7 +92,8 @@ def main():
     score = lambda m: {k: float(v.mean()) for k, v in data.errors(m(vx), vy, solid).items()}
     best = {}
     options = dict(nearest=[(Nearest, dict(k=k, weight=w)) for k in (1, 2, 3, 5, 8) for w in (.05, .1, .2, .4)],
-                   smooth=[(Smooth, dict(parts=p, weight=w, width=s, ridge=r)) for p in (60, 200) for w in (.1, .3) for s in (.5, 1.5, 4.) for r in (1e-4, 1e-2)])
+                   smooth=[(Smooth, dict(parts=p, weight=w, width=s, ridge=r)) for p in (100, 200, 400) for w in (.03, .1, .3) for s in (.7, 1.5, 3., 6.)
+                           for r in (1e-6, 1e-5, 1e-4, 1e-3)])
     for name, tries in options.items():
         got = [(score(m(mx, my, **s)), s) for m, s in tries]
         e, s = min(got, key=lambda g: g[0]['wind_rel'] + g[0]['heat_rel'])

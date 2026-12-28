@@ -52,11 +52,11 @@
    "ring heat flow, off by": 4.763747055602785e-05,
    "wind": 0.0007434425874497892
   },
-  "sliding lid, openfoam, n=20": 0.006146898141249414,
+  "sliding lid, openfoam, n=20": 0.006139783048252172,
   "sliding lid, su2, n=20": 0.02210650726416355,
-  "sliding lid, openfoam, n=40": 0.001330962752880884,
+  "sliding lid, openfoam, n=40": 0.001333014963113955,
   "sliding lid, su2, n=40": 0.010376440788638547,
-  "sliding lid, openfoam, n=80": 0.0021820958079359523,
+  "sliding lid, openfoam, n=80": 0.0021831867733642534,
   "sliding lid, su2, n=80": 0.005024357080257997,
   "cylinder, re=20, fine=0.7": {
    "cells": 4688,
@@ -114,6 +114,20 @@
     "elmer": 11.0
    }
   },
+  "open air cylinder, re=20": {
+   "cells": 21014,
+   "openfoam_cd": 2.007271814,
+   "su2_cd": 2.023516915,
+   "su2_settled": true,
+   "fenicsx_nu": 2.4420255812160243,
+   "elmer_nu": 2.443429933853006,
+   "seconds": {
+    "openfoam": 21.4,
+    "su2": 64.1,
+    "fenicsx": 1.3,
+    "elmer": 5.1
+   }
+  },
   "cylinder, re=40, fine=0.7": {
    "cells": 4688,
    "openfoam_cd": 1.584546972,
@@ -142,7 +156,34 @@
     "elmer": 2.0
    }
   },
-  "cylinder, re=40, fine=1.41": "FAILED NotSteady: not settled after 3000 steps",
-  "cylinder, re=40, fine=2.0": "FAILED NotSteady: not settled after 3000 steps"
+  "cylinder, re=40, fine=1.41": {
+   "cells": 17354,
+   "openfoam_cd": 1.597469274,
+   "su2_cd": 1.608329799,
+   "su2_settled": true,
+   "fenicsx_nu": 3.305098442146191,
+   "elmer_nu": 3.3058169364754533,
+   "seconds": {
+    "openfoam": 37.3,
+    "su2": 37.1,
+    "fenicsx": 1.3,
+    "elmer": 3.3
+   }
+  },
+  "cylinder, re=40, fine=2.0": "FAILED NotSteady: not settled after 3000 steps",
+  "open air cylinder, re=40": {
+   "cells": 21014,
+   "openfoam_cd": 1.508455787,
+   "su2_cd": 1.519043155,
+   "su2_settled": true,
+   "fenicsx_nu": 3.247520148052278,
+   "elmer_nu": 3.249697507302946,
+   "seconds": {
+    "openfoam": 21.3,
+    "su2": 55.6,
+    "fenicsx": 2.3,
+    "elmer": 6.5
+   }
+  }
  }
 }

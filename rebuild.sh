@@ -10,8 +10,7 @@ sims --examples
 sims --check
 ./solvers.sh python -m sim.compare
 ./gpu_run.sh python -m ml.baselines
-for f in ellipse rectangle triangle polygon blob; do ./gpu_run.sh python -m ml.train --name no-$f --leave-out $f --seeds 0 1 2; done
-./gpu_run.sh python -m ml.train --name final --seeds 0 1 2
+./train_all.sh
 ./gpu_run.sh python -m ml.trust
 ./gpu_run.sh python -m ml.score
 python -m ml.export

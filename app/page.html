@@ -160,9 +160,10 @@ function words(){
   $('windout').textContent=`${stops[+$('wind').value]} m/s`;$('warmout').textContent=`${$('warm').value} °C`
   if(!now)return
   const mw=now.heat*$('warm').value,r=now.against_round,s=now.simulation
-  $('verdict').className='verdict'+(now.trusted?'':' doubt')
-  $('say').textContent=now.trusted?'You can trust this estimate':"Don't rely on this one"
-  let more=now.trusted?(now.marks?'Only the striped spots are unsure.':'')
+  const ok=now.trusted&&!now.swinging
+  $('verdict').className='verdict'+(ok?'':' doubt')
+  $('say').textContent=ok?'You can trust this estimate':"Don't rely on this one"
+  let more=now.swinging?'At this wind the air behind it starts to swing from side to side. The simulation found no steady picture, so there is nothing to compare with.':now.trusted?(now.marks?'Only the striped spots are unsure.':'')
     :"The network has not seen anything close enough. Run the full simulation before you decide."
   if(s)more+=` Compared with the simulation, the wind is off by ${pct(s.off_wind)} and the heat by ${pct(s.off_heat)}.`
   $('more').textContent=more.trim()
