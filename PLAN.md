@@ -41,3 +41,13 @@ OpenFOAM GPL-3.0, SU2 LGPL-2.1, FEniCSx LGPL-3.0, Elmer GPL-2.0 (solver LGPL-2.1
 
 ## What went wrong, and how it was found
 - **Elmer said "ALL DONE" and returned zero everywhere.** The equation was attached to body 1, but the mesh called it 9. The exact-answer check caught it (100% off). The code now reads the body number and refuses an empty field.
+- **The simulation run stalled at 96 cases without an error.** Its three workers retired after 20 cases each and were not replaced (`ProcessPoolExecutor` with `max_tasks_per_child`). Found because no new file had appeared for 18 minutes. It now uses `multiprocessing.Pool`.
+
+## Where it stands (28 Dec, 17:35), and how to go on
+Done: solvers built and checked (`results/validation.json`), case runner, network, baselines, warning, scoring, app page, tests that need no network. JAX sees the card in its container.
+Not done, in order:
+1. `python -m sim.run_cases` until all 585 are there, then `--examples`, `--check`, `--coarse .5 .35 .25 .18` (all inside `./solvers.sh`, all resumable).
+2. `python -m sim.validate open` and the two refined Re 40 cylinders again (`cylinder re=40 fine=1.41`, `fine=2.0`: they failed under the older, stricter stopping rule).
+3. `sim.compare`, `ml.baselines`, training (`no-<family>` x5, `final`), `ml.trust`, `ml.score` once, `sim.bench` and `ml.bench` on a quiet laptop. Order as in `rebuild.sh`. The training code has never run to the end yet.
+4. A real training instability, or a clearly labelled experiment. A second run to show it repeats.
+5. `ml.export`, look at the app with the real networks, README, SKILLS, EXPLAIN, `handoff/`, zip tested from an empty folder.

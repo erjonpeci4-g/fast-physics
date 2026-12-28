@@ -6,7 +6,6 @@ python -m sim.run_cases --coarse        test cases on coarser meshes, to compare
 python -m sim.run_cases --examples      the shapes shown in the app at every speed of its dial
 """
 import argparse, json, tempfile, time
-from concurrent.futures import ProcessPoolExecutor, as_completed
 from multiprocessing import get_context
 from pathlib import Path
 import numpy as np
@@ -56,7 +55,8 @@ def check_pair(case, work):
     return pic, dict(cd=s['cd'], nu=h['nu'], su2_s=s['total_s'], elmer_s=h['total_s'])
 
 
-def one(case, mode, folder, fine):
+def one(job):
+    case, mode, folder, fine = job
     from .openfoam import NotSteady
     t = time.time()
     out = Path(folder) / case['id']
@@ -101,17 +101,15 @@ def main():
     jobs = [j for j in jobs if not (j[2] / f"{j[0]['id']}.json").exists()][:a.limit]
     print(f'{len(jobs)} to do', flush=True)
     start, bad = time.time(), 0
-    with ProcessPoolExecutor(a.workers, mp_context=get_context('spawn'), max_tasks_per_child=20) as pool:
-        waiting = {pool.submit(one, *j) for j in jobs}
-        for n, f in enumerate(as_completed(waiting), 1):
-            r = f.result()
+    # ProcessPoolExecutor with max_tasks_per_child hung here once its first workers had retired; Pool replaces them
+    with get_context('spawn').Pool(a.workers, maxtasksperchild=20) as pool:
+        for n, r in enumerate(pool.imap_unordered(one, jobs), 1):
             bad += not r['ok']
             if not r['ok'] or n % 25 == 0 or n <= 3:
                 print(f"{n}/{len(jobs)} {time.time() - start:.0f}s {r['id']} " + (f"{r['total_s']:.1f}s" if r['ok'] else r['why']), flush=True)
             if time.time() - start > a.minutes * 60:
-                pool.shutdown(cancel_futures=True)
                 print('stopped at the time limit; run again to continue')
-                break
+                return
     print(f'done, {bad} failed')
 
 
