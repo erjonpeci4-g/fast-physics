@@ -1,0 +1,148 @@
+{
+ "published": {
+  "20": {
+   "cd": [
+    2.0,
+    2.06
+   ],
+   "nu": [
+    2.43,
+    2.46
+   ]
+  },
+  "40": {
+   "cd": [
+    1.498,
+    1.54
+   ],
+   "nu": [
+    3.2,
+    3.26
+   ]
+  }
+ },
+ "checks": {
+  "exact heat, fenicsx, h=0.1": {
+   "ring": 0.00023693765931923807,
+   "ring heat flow, off by": 8.009221421634294e-06,
+   "wind": 0.001840904074600991
+  },
+  "exact heat, elmer, h=0.1": {
+   "ring": 5.2425909882616016e-05,
+   "ring heat flow, off by": 0.0007402097511726158,
+   "wind": 0.009734476909100188
+  },
+  "exact heat, fenicsx, h=0.05": {
+   "ring": 5.928780354266599e-05,
+   "ring heat flow, off by": 9.794358988290952e-07,
+   "wind": 0.00017973212088340964
+  },
+  "exact heat, elmer, h=0.05": {
+   "ring": 1.3425468084731407e-05,
+   "ring heat flow, off by": 0.00018810005077440906,
+   "wind": 0.0030706544029934567
+  },
+  "exact heat, fenicsx, h=0.025": {
+   "ring": 1.482718824754096e-05,
+   "ring heat flow, off by": 1.2198317356215682e-07,
+   "wind": 1.5160423360014391e-05
+  },
+  "exact heat, elmer, h=0.025": {
+   "ring": 3.446096325730335e-06,
+   "ring heat flow, off by": 4.763747055602785e-05,
+   "wind": 0.0007434425874497892
+  },
+  "sliding lid, openfoam, n=20": 0.006146898141249414,
+  "sliding lid, su2, n=20": 0.02210650726416355,
+  "sliding lid, openfoam, n=40": 0.001330962752880884,
+  "sliding lid, su2, n=40": 0.010376440788638547,
+  "sliding lid, openfoam, n=80": 0.0021820958079359523,
+  "sliding lid, su2, n=80": 0.005024357080257997,
+  "cylinder, re=20, fine=0.7": {
+   "cells": 4688,
+   "openfoam_cd": 2.117943033,
+   "su2_cd": 2.159230648,
+   "su2_settled": true,
+   "fenicsx_nu": 2.4790754497105167,
+   "elmer_nu": 2.480728874099796,
+   "seconds": {
+    "openfoam": 3.6,
+    "su2": 10.7,
+    "fenicsx": 1.5,
+    "elmer": 4.1
+   }
+  },
+  "cylinder, re=20, fine=1.0": {
+   "cells": 9066,
+   "openfoam_cd": 2.134689807,
+   "su2_cd": 2.15882706,
+   "su2_settled": true,
+   "fenicsx_nu": 2.481363514736524,
+   "elmer_nu": 2.4825209264263663,
+   "seconds": {
+    "openfoam": 11.6,
+    "su2": 24.8,
+    "fenicsx": 0.5,
+    "elmer": 2.4
+   }
+  },
+  "cylinder, re=20, fine=1.41": {
+   "cells": 17354,
+   "openfoam_cd": 2.139556483,
+   "su2_cd": 2.160646053,
+   "su2_settled": true,
+   "fenicsx_nu": 2.487291770558151,
+   "elmer_nu": 2.487791278830291,
+   "seconds": {
+    "openfoam": 34.3,
+    "su2": 56.5,
+    "fenicsx": 0.8,
+    "elmer": 4.0
+   }
+  },
+  "cylinder, re=20, fine=2.0": {
+   "cells": 34034,
+   "openfoam_cd": 2.148496852,
+   "su2_cd": 2.160428838,
+   "su2_settled": true,
+   "fenicsx_nu": 2.4901792136623775,
+   "elmer_nu": 2.490429154444283,
+   "seconds": {
+    "openfoam": 109.3,
+    "su2": 217.6,
+    "fenicsx": 4.5,
+    "elmer": 11.0
+   }
+  },
+  "cylinder, re=40, fine=0.7": {
+   "cells": 4688,
+   "openfoam_cd": 1.584546972,
+   "su2_cd": 1.613618062,
+   "su2_settled": true,
+   "fenicsx_nu": 3.2904355415554853,
+   "elmer_nu": 3.2927033747675325,
+   "seconds": {
+    "openfoam": 6.3,
+    "su2": 10.2,
+    "fenicsx": 0.2,
+    "elmer": 1.8
+   }
+  },
+  "cylinder, re=40, fine=1.0": {
+   "cells": 9066,
+   "openfoam_cd": 1.597994482,
+   "su2_cd": 1.608817022,
+   "su2_settled": true,
+   "fenicsx_nu": 3.294744129719187,
+   "elmer_nu": 3.296566134009134,
+   "seconds": {
+    "openfoam": 24.2,
+    "su2": 18.6,
+    "fenicsx": 0.3,
+    "elmer": 2.0
+   }
+  },
+  "cylinder, re=40, fine=1.41": "FAILED NotSteady: not settled after 3000 steps",
+  "cylinder, re=40, fine=2.0": "FAILED NotSteady: not settled after 3000 steps"
+ }
+}
