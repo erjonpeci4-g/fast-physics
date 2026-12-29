@@ -10,5 +10,11 @@
   "one_shape_max_s": 0.613231770999846,
   "per_shape_in_bulk_s": 0.38074981357996873,
   "load": 4.7900390625
+ },
+ "NVIDIA GeForce RTX 4050 Laptop GPU, graphics card": {
+  "one_shape_median_s": 0.0278860105026979,
+  "one_shape_max_s": 0.13651601200399455,
+  "per_shape_in_bulk_s": 0.014079251655057306,
+  "load": 5.775390625
  }
 }

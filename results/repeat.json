@@ -3,5 +3,13 @@
   "cases": 6,
   "largest_difference_anywhere": 0.0003885030746459961,
   "passes": true
+ },
+ "networks": {
+  "first_error": 0.0055742226455678424,
+  "second_error": 0.005627850700519585,
+  "wind_apart": 0.0018297025310305443,
+  "heat_apart": 0.0009332852391660446,
+  "identical": false,
+  "passes": true
  }
 }

@@ -17,7 +17,7 @@ Different here: (1) every kind of data has a second, independent solver, so ther
 ## The physics, kept small
 - 2D, steady, laminar, incompressible air. Size 1, wind 1, viscosity 1/Re. For 1 mm in air (1.5e-5 m²/s), Re = wind in m/s × 66.7.
 - Heat is carried by the wind and spreads by conduction (Prandtl 0.71). The part has one fixed temperature. The result scales exactly with the temperature difference, so the temperature slider costs nothing.
-- Left out: warm air rising. For 1 mm and at most 40 °C, buoyancy against wind (Richardson number) is at most about 0.2 at Re 5. Also left out: 3D, turbulence, radiation, swirling (unsteady) wakes.
+- Left out: warm air rising. For 1 mm and at most 40 °C, buoyancy against wind (Richardson number) is at most about 0.24 at Re 5. Also left out: 3D, turbulence, radiation, swirling (unsteady) wakes.
 - Box: 10 sizes before, above and below the part, 20 behind. That blocks 5% of the box, which raises drag a few percent over open air. Same for every solver and every case.
 - Mesh: about 9,000 triangles, 0.03 on the part.
 
@@ -61,3 +61,12 @@ OpenFOAM GPL-3.0, SU2 LGPL-2.1, FEniCSx LGPL-3.0, Elmer GPL-2.0 (solver LGPL-2.1
 - **The warning, tuned on left-out families** (each family predicted by networks that never saw it): only 6 of 356 cases were bad (over 5% typical error). The limit catches 5 of the 6 with 6 false alarms among 350 good cases. Ranking: 0.99 (0.5 is guessing), against 0.89 for the simple rule "how far is this from a shape I know". Six bad cases is a thin base for a limit; the test shows whether it holds. All settings were committed before the test was scored.
 - **The test (scored once, 157 cases, 55 shapes):** wind error 0.85% on average (95% range 0.72 to 1.01, worst 3.5%), heat 0.44% (0.36 to 0.52, worst 1.3%). New shapes of known families: 0.50% wind. Families never seen: 1.15%. Speeds outside the training range: 0.97%. The smooth fit gets 4.5% and 0.69%, the nearest known case 7.3% and 2.8%. The network beat the smooth fit on every one of the 157 cases. Two real solvers differ by 0.42% wind and 0.05% heat among themselves.
 - **The test could not judge the warning:** not one of the 157 cases was bad (over 5%), so there was nothing to catch; it raised 2 false alarms. So a separate stress set of 25 deliberately difficult shapes (thin plates, cups, spirals, combs, needles) at 3 speeds was made afterwards, with networks and limits untouched. It says nothing about average accuracy, only about the warning.
+- **The warning on the stress set** (72 cases with a steady answer, 3 without): 26 bad, all 26 flagged; 26 of 46 good ones flagged too. Ranking 0.97, against 0.91 for the distance rule. Worst error among those called trustworthy: 3.0%. Per spot it is weaker: the stripes cover 45% of the wrong spots, and 22% of the striped spots are really wrong (over 10%).
+- **Speed** (one core of an i9-13900H, medians, `results/speed_*.json`): full simulation 6.2 s; coarse with 2,250 triangles 2.4 s; network with warning 0.76 s, 0.48 s on four cores, 0.028 s on the RTX 4050. The coarse one is off by 0.69%, the network by 0.85%, so at about equal error and on equal hardware the gain is 3 times. Below about 2,000 triangles the simulation hardly gets faster, because starting the programs takes over. Load during the measurement: 2 to 6 of 20 threads, other projects included. Cost first: 1.6 hours of simulation (training and tuning shapes) and 20 minutes of training; 1.7 hours of training with the 15 extra networks behind the warning.
+- **Repeat:** network 0 trained again: error 0.56% and 0.56%, answers 0.18% (wind) and 0.09% (heat) apart, limit set beforehand 1%. Not bit-identical. Six simulations again: at most 0.0004 apart at any point.
+- **App:** 64 tests pass. While an answer is on its way the old picture fades and the page says "Estimating"; before, it briefly showed the last shape under the new name. The zip was started from an empty folder (14.4 MB, first start 4.5 minutes).
+
+## Known limits
+- At the top wind speed (0.62 m/s) some shapes have no steady answer, and the network cannot see that. The app says so for drawn shapes.
+- The app refuses very thin drawings (area under 8% of the square of their length).
+- The case limit of the warning rests on 6 bad cases, all triangles. It held on the stress set, at the price of many false alarms.
