@@ -73,4 +73,4 @@ python -m venv .venv
 
 The tests that need the trained networks or the simulations are skipped when those are missing.
 
-More: [PLAN.md](PLAN.md) for decisions and all results, [EXPLAIN.md](EXPLAIN.md) in plain words, [SKILLS.md](SKILLS.md).
+More: [PLAN.md](PLAN.md) for decisions and all results, [SKILLS.md](SKILLS.md) for what each part does.
