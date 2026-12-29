@@ -158,6 +158,31 @@ def example_cases():
             for n, p in examples().items() for k, w in enumerate(STOPS)]
 
 
+
+def band(path, w):
+    """A strip of width w along a line of points: hooks, zigzags, cups."""
+    p = np.asarray(path, float)
+    d = np.gradient(p, axis=0)
+    n = np.c_[-d[:, 1], d[:, 0]] / np.hypot(*d.T)[:, None] * w / 2
+    return np.r_[p + n, (p - n)[::-1]]
+
+
+def hard_cases():
+    """Shapes picked to be difficult after the test had been scored, to see whether the warning finds bad answers. Never used to choose anything."""
+    t = lambda a, b, n=60: np.linspace(np.radians(a), np.radians(b), n)
+    arc = lambda a, b, r=1.: np.c_[r * np.cos(t(a, b)), r * np.sin(t(a, b))]
+    spiral = np.c_[(1 - .75 * np.linspace(0, 1, 120)) * np.cos(t(0, 500, 120)), (1 - .75 * np.linspace(0, 1, 120)) * np.sin(t(0, 500, 120))]
+    wave = np.c_[np.linspace(-1, 1, 90), .3 * np.sin(np.linspace(-1.5 * np.pi, 1.5 * np.pi, 90))]
+    comb = [[-1, -.5], [1, -.5], [1, .6], [.75, .6], [.75, -.2], [.12, -.2], [.12, .6], [-.12, .6], [-.12, -.2], [-.75, -.2], [-.75, .6], [-1, .6]]
+    key = [[-1, -.35], [-.3, -.35], [-.3, -.08], [1, -.08], [1, .4], [.82, .4], [.82, .08], [-.3, .08], [-.3, .35], [-1, .35]]
+    plate = lambda h: np.array([[-1, -h], [1, -h], [1, h], [-1, h]])
+    a = {'thin plate': (plate(.05), (0, 45, 90)), 'plate': (plate(.12), (25, 70)), 'cup': (band(arc(60, 300), .16), (0, 90, 180)), 'deep cup': (band(arc(35, 325), .16), (0, 180, 230)),
+         'hook': (band(np.r_[[[1.2, 1.], [.7, 1.]], arc(95, 270)], .18), (0, 180)), 'spiral': (band(spiral, .13), (0, 120)), 'wave': (band(wave, .12), (0, 90)),
+         'comb': (comb, (0, 90, 270)), 'key': (key, (0, 180)), 'needle': ([[-1, 0], [1, -.09], [1, .09]], (0, 180, 60))}
+    return [dict(id=f"{n.replace(' ', '-')}-{d}-{re}", split='hard', family=n, shape=f"{n.replace(' ', '-')}-{d}", speed=str(re), re=float(re),
+                 outline=normalise(turn(np.array(p, float), np.radians(d))).tolist()) for n, (p, ds) in a.items() for d in ds for re in (8, 20, 33)]
+
+
 if __name__ == '__main__':
     import collections
     c = cases()
