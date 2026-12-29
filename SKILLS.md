@@ -11,7 +11,7 @@
 | Baselines first | `ml/baselines.py` | The nearest known case is off by 7.3%, a tuned smooth fit by 4.5%. The fit was the one to beat |
 | Test made of new things, scored once | `sim/shapes.py`, `ml/score.py` | 55 new shapes, 6 of 11 families never trained on, speeds inside a gap and outside the range. Settings were committed before scoring |
 | Unstable training: provoke, find the cause, fix | `ml/unstable.py`, `results/instability.json` | A learning rate 6 times higher made the loss jump to 18 billion (error 13% and 25%). Lower rate, warm-up and clipping: 0.9%. A labelled experiment, it did not happen by accident |
-| Knowing when not to trust the network | `ml/trust.py`, `ml/hard.py` | On 72 difficult cases it flagged all 26 bad ones, and 26 of the 46 good ones too |
+| Knowing when not to trust the network | `ml/trust.py`, `ml/hard.py` | On 72 difficult cases it flagged all 26 bad ones, and 26 of the 46 good ones too. Only shapes whose air settled are counted; of 15 that never settled it flagged 4, so the app adds a separate note from 0.5 m/s |
 | Fair speed comparison | `sim/bench.py`, `ml/bench.py`, `sim/compare.py` | One shape: full simulation 6.2 s, coarse simulation of about the same error 2.4 s, network 0.76 s, all on one processor core; network on the graphics card 0.028 s |
 | Reproducibility | `docker/`, `rebuild.sh`, `ml/repeat.py` | Training again from the same start: error 0.56% both times, the two answers 0.18% apart (limit 1%). Not bit-identical on the card. Six simulations again: at most 0.0004 apart anywhere |
 | Sharing one graphics card between projects | `gpu_run.sh` | Training split into short turns, each run about 6 minutes |

@@ -22,6 +22,15 @@ def pebble():
     return [((1.05 + .22 * math.sin(2 * t + .6) + .1 * math.cos(3 * t)) * math.cos(t), (.78 + .15 * math.cos(t)) * math.sin(t)) for t in (i * math.pi / 40 for i in range(80))]
 
 
+def dumbbell():
+    q = []
+    for i in range(120):
+        t, a = i * math.pi / 60, math.radians(70)
+        x, y = math.cos(t), (.18 + .35 * math.cos(t)**2) * math.copysign(abs(math.sin(t))**.6, math.sin(t))
+        q.append((x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)))
+    return q
+
+
 with sync_playwright() as p:
     b = p.chromium.launch()
     page = b.new_page(viewport=dict(width=1600, height=1000))
@@ -68,6 +77,10 @@ with sync_playwright() as p:
     shot('4-drawn-shape')
     draw(cup())
     shot('5-drawn-cup-not-trusted')
+    page.fill('#wind', '5')
+    ready()
+    draw(dumbbell())
+    shot('6-drawn-dumbbell-air-may-swing')
     page.set_viewport_size(dict(width=390, height=844))
     page.goto('http://127.0.0.1:8046')
     ready()

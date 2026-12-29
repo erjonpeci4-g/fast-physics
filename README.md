@@ -29,6 +29,8 @@ Starting from the code instead of the zip, the trained networks are not included
 
 **The warning.** None of the 157 answers was off by more than 5%, so it was tested on 72 deliberately difficult cases (cups, spirals, needles). It flagged all 26 bad answers, and 26 of the 46 good ones too.
 
+**Not covered by these numbers:** shapes behind which the air never settles. 8 test cases and 3 difficult ones had no steady simulation to compare with and were left out. This starts at about 0.46 m/s, and the warning finds only 4 of the 15 such cases in the study. From 0.5 m/s the app therefore says of every drawn shape "Right only if the air stays steady".
+
 **Speed.** One shape, on an i9-13900H laptop. The network's time includes the warning.
 
 | | Wind error | One processor core | RTX 4050 laptop card |
@@ -59,6 +61,16 @@ docker build -f docker/jax.Dockerfile -t fast-physics-jax:1 docker
 ./rebuild.sh
 ```
 
-Tests: `pip install pytest matplotlib`, then `python -m pytest`.
+## Tests
+
+From a fresh checkout, with Python 3.12 to 3.14 (on Windows; elsewhere use `.venv/bin/python`):
+
+```
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt pytest
+.venv\Scripts\python -m pytest
+```
+
+The tests that need the trained networks or the simulations are skipped when those are missing.
 
 More: [PLAN.md](PLAN.md) for decisions and all results, [EXPLAIN.md](EXPLAIN.md) in plain words, [SKILLS.md](SKILLS.md).

@@ -12,6 +12,7 @@ from ml.predict import Networks       # noqa: E402
 PORT = 8046
 STOPS = (.08, .12, .18, .26, .36, .5, .62)           # metres per second
 AIR_STICKINESS, SIZE, AIR_CONDUCTS = 1.5e-5, 1e-3, .026
+SWINGS_FROM = .45               # the slowest wind at which one of the study's shapes found no steady flow was 0.459 m/s
 NAMES = dict(round='Round', chip='Chip', wing='Wing', wedge='Wedge', moon='Half moon', plus='Plus', star='Star', arrow='Arrow')
 TYPES = {'.html': 'text/html; charset=utf-8', '.woff2': 'font/woff2'}
 
@@ -110,8 +111,8 @@ class App:
         if q.get('example') in self.examples:
             r = self.estimate(self.examples[q['example']], stop)
             s = self.simulated(q['example'], stop, r)
-            return dict(r, simulation=s, swinging=s is None)       # the study found no steady flow there
-        return dict(self.estimate(clean(q['points']), stop), simulation=None, swinging=False)
+            return dict(r, simulation=s, swinging=s is None, may_swing=False)       # the study found no steady flow there
+        return dict(self.estimate(clean(q['points']), stop), simulation=None, swinging=False, may_swing=STOPS[stop] >= SWINGS_FROM)
 
 
 def make_handler(app):

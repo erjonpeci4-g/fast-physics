@@ -110,6 +110,36 @@ def test_every_example_is_close_to_its_simulation_or_marked(app):
                 assert max(s['off_wind'], s['off_heat']) < .05, (name, stop)
 
 
+def dumbbell():
+    """Found by a reviewer: at 0.5 m/s its simulation never settles, yet the networks agree with each other."""
+    t = np.linspace(0, 2 * np.pi, 200, endpoint=False)
+    p = np.c_[np.cos(t), (.18 + .35 * np.cos(t)**2) * np.sign(np.sin(t)) * abs(np.sin(t))**.6]
+    return shapes.turn(p, np.radians(70)).tolist()
+
+
+@needs_model
+def test_drawn_shapes_say_when_the_air_may_swing(app):
+    for stop, wind in enumerate(server.STOPS):
+        r = app.answer(dict(points=dumbbell(), stop=stop))
+        assert r['may_swing'] == (wind >= .5) and r['simulation'] is None, wind
+        assert not app.answer(dict(example='chip', stop=stop))['may_swing']      # its simulation settled and is shown beside it
+
+
+def test_the_swing_note_starts_below_every_unsettled_case():
+    folders = [ROOT / 'data' / d for d in ('cases', 'examples', 'hard')]
+    if not all(f.exists() for f in folders):
+        pytest.skip('no simulations here')
+    re = {c['id']: c['re'] for c in CASES + shapes.example_cases() + shapes.hard_cases()}
+    slowest = min(re[f.stem] for d in folders for f in d.glob('*.json') if not json.loads(f.read_text())['ok']) * server.AIR_STICKINESS / server.SIZE
+    assert server.SWINGS_FROM <= slowest
+
+
+def test_the_page_never_says_trust_when_the_air_may_swing():
+    page = (ROOT / 'app/page.html').read_text(encoding='utf-8')
+    assert "now.may_swing?'Right only if the air stays steady':'You can trust this estimate'" in page
+    assert page.count('You can trust this estimate') == 1
+
+
 @needs_model
 def test_mirrored_drawing_gives_the_mirrored_answer(app):
     p = np.array(app.examples['chip'])

@@ -31,7 +31,7 @@ The test shapes are new, and 6 of the 11 families (wings, crosses, stars, arrows
 | Smooth fit | 4.5% | 0.69% |
 | **Network** | **0.85%** (worst 3.5%) | **0.44%** (worst 1.3%) |
 
-None of the 157 answers was bad (more than 5% off), so this test could not show whether the warning works. I then made 72 nasty cases: cups, spirals, combs, needles. 26 answers were bad and all 26 were flagged. 26 good ones were flagged too. The worst answer it called trustworthy was off by 3.0%.
+None of the 157 answers was bad (more than 5% off), so this test could not show whether the warning works. I then made 72 nasty cases: cups, spirals, combs, needles. 26 answers were bad and all 26 were flagged. 26 good ones were flagged too. The worst answer it called trustworthy was off by 3.0%. Both sets hold only shapes whose air settled: 8 test cases and 3 nasty ones never did, had no answer to compare with, and were left out.
 
 **Speed, fairly.** On one processor core the full simulation takes 6.2 seconds, the network 0.76. But a coarse simulation with a quarter of the triangles takes only 2.4 seconds and is about as accurate as the network, so the honest gain is 3 times, not 8. On the graphics card the network takes 0.028 seconds. Against that stand 1.6 hours of simulations and 20 minutes of training, so it pays off after roughly a thousand shapes or more.
 
@@ -41,7 +41,7 @@ None of the 157 answers was bad (more than 5% off), so this test could not show 
 - **Unstable training, provoked on purpose.** Training was calm, so I raised the learning rate (the size of each correction) six times to see what breaks. The error measure jumped to 18 billion, then came down again and looked healthy, but the network was far worse. The cause was the learning rate. Limiting the size of each correction ("clipping") reduces the damage; a lower rate removes the cause.
 
 ## Limits
-Flat 2D shapes, 1 mm, slow steady wind. No turbulence, no 3D, no warm air rising by itself, no wind that swings behind the part. At the top wind speed some shapes do start to swing, and the network cannot see that. Everything is compared with simulations, never with a real measurement.
+Flat 2D shapes, 1 mm, slow steady wind. No turbulence, no 3D, no warm air rising by itself, no wind that swings behind the part. From about 0.46 m/s the air behind some shapes does swing. The network cannot see that, and the warning mostly misses it too (4 of 15 cases), so from 0.5 m/s the app says of every drawn shape "Right only if the air stays steady". Everything is compared with simulations, never with a real measurement.
 
 ## Ten questions you may be asked
 1. **Why use a network if you can simulate?** For trying many shapes quickly. The few good ones should then be simulated properly.
@@ -50,7 +50,7 @@ Flat 2D shapes, 1 mm, slow steady wind. No turbulence, no 3D, no warm air rising
 4. **What is the baseline?** The nearest known case, and a tuned smooth fit (PCA with kernel ridge regression). The network beat the fit on all 157 cases.
 5. **Is it really faster?** On the same processor core, 3 times faster than a coarse simulation of similar error and 8 times faster than the full one. On a graphics card about 87 and 220 times, but that compares different hardware. Making the data cost two hours first.
 6. **What does Re mean?** The Reynolds number: how strongly the air's motion beats its stickiness. Low is smooth like honey, high becomes turbulent. Here it is 3 to 44.
-7. **How does the warning work, and does it?** Networks that disagree are guessing. It caught all 26 bad answers of 72 hard ones, and wrongly doubted 26 of 46 good ones. It prefers to be careful.
+7. **How does the warning work, and does it?** Networks that disagree are guessing. It caught all 26 bad answers of 72 hard ones, and wrongly doubted 26 of 46 good ones. It prefers to be careful. It does not detect air that swings: that is outside these numbers.
 8. **What did you do about unstable training?** I provoked it, tested each protection alone and together with two random starts each, and found the learning rate was the cause.
 9. **Can someone repeat this?** Yes: fixed versions, fixed random numbers, one script. A second training gave the same error (0.56%), and its answers were 0.18% apart, not identical, because the graphics card adds numbers in a varying order.
 10. **What would you do next?** Simulate the shapes the warning flags, add them to the training, and see if they stop being flagged. After that, wind that swings with time.

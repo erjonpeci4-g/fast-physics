@@ -209,7 +209,8 @@
     "heat_error_percent": 0.1,
     "called_trustworthy": true
    }
-  ]
+  ],
+  "no_steady_answer_left_out": 8
  },
  "hard_shapes": {
   "cases": 72,
@@ -725,5 +726,12 @@
    }
   ]
  },
- "examples": "app/examples holds the full simulations shown beside the estimates"
+ "examples": "app/examples holds the full simulations shown beside the estimates",
+ "swinging_air": {
+  "note": "Cases whose simulation never settled. They are in none of the error or warning numbers.",
+  "cases": 15,
+  "flagged_by_warning": 4,
+  "slowest_wind_m_per_s": 0.459,
+  "app_says_so_for_drawn_shapes_from_m_per_s": 0.5
+ }
 }
