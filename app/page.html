@@ -164,7 +164,7 @@ function words(){
   const ok=now.trusted&&!now.swinging
   $('verdict').className='verdict'+(ok?'':' doubt')
   $('say').textContent=ok?now.may_swing?'Right only if the air stays steady':'You can trust this estimate':"Don't rely on this one"
-  let more=now.swinging?'At this wind the air behind it starts to swing from side to side. The simulation found no steady picture, so there is nothing to compare with.':now.trusted?(now.marks?'Only the striped spots are unsure.':'')+(now.may_swing?' At this wind, the air behind some shapes swings from side to side, and the estimate cannot see that. Run the full simulation to be sure.':'')
+  let more=now.swinging?'At this wind the air behind it starts to swing from side to side. The simulation found no steady picture, so there is nothing to compare with.':now.trusted?(now.marks?now.may_swing?'The striped spots are unsure.':'Only the striped spots are unsure.':'')+(now.may_swing?' At this wind, the air behind some shapes swings from side to side, and the estimate cannot see that. Run the full simulation to be sure.':'')
     :"The network has not seen anything close enough. Run the full simulation before you decide."
   if(s)more+=` Compared with the simulation, the wind is off by ${pct(s.off_wind)} and the heat by ${pct(s.off_heat)}.`
   $('more').textContent=more.trim()
