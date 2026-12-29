@@ -77,6 +77,7 @@ def main():
     e = data.errors(r['y'], y, solid)
     worst = np.maximum(e['wind'], e['heat'])
     bad, s = worst > CASE_LIMIT, case_score(r, solid)
+    fam = np.concatenate([[g[0]] * len(g[1]) for g in groups])
     limit = float(np.quantile(s[bad], 1 - CAUGHT))
     ew, eh = spot_errors(r['y'], y)
     keep = ~solid & (np.random.default_rng(0).random(solid.shape) < .2)
@@ -84,7 +85,7 @@ def main():
                case_score_limit=limit,
                left_out=dict(cases=len(s), bad=int(bad.sum()), caught=int((bad & (s > limit)).sum()), false_alarms=int((~bad & (s > limit)).sum()),
                              auc_disagreement=auc(s, bad), auc_distance_to_known_shapes=auc(r['far'], bad), rank_correlation=rank_corr(s, worst),
-                             by_family={g[0]: {k: float(v[i * 72:(i + 1) * 72].mean()) for k, v in e.items()} for i, g in enumerate(groups)} if all(len(g[1]) == 72 for g in groups) else None))
+                             by_family={f: dict(cases=int((fam == f).sum()), bad=int(bad[fam == f].sum()), wind=float(e['wind'][fam == f].mean()), heat=float(e['heat'][fam == f].mean())) for f in SEEN}))
     Path('results/trust.json').write_text(json.dumps(out, indent=1))
     print(json.dumps(out['left_out'], indent=1), 'limit', limit)
 
