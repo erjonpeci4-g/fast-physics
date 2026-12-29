@@ -103,7 +103,9 @@ def test_every_example_is_close_to_its_simulation_or_marked(app):
         for stop in range(len(server.STOPS)):
             r = app.answer(dict(example=name, stop=stop))
             s = r['simulation']
-            assert s is not None, f'{name} {stop} has no simulation'
+            assert (s is None) == r['swinging'] == ((name, stop) == ('moon', 6)), (name, stop)       # the one example with no steady flow
+            if s is None:
+                continue
             if r['trusted']:
                 assert max(s['off_wind'], s['off_heat']) < .05, (name, stop)
 

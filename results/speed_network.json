@@ -1,0 +1,14 @@
+{
+ "cpu, 1 processor core(s)": {
+  "one_shape_median_s": 0.758149716501066,
+  "one_shape_max_s": 0.9170828990027076,
+  "per_shape_in_bulk_s": 0.832273622329958,
+  "load": 2.64501953125
+ },
+ "cpu, 4 processor core(s)": {
+  "one_shape_median_s": 0.47625973200047156,
+  "one_shape_max_s": 0.613231770999846,
+  "per_shape_in_bulk_s": 0.38074981357996873,
+  "load": 4.7900390625
+ }
+}

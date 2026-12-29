@@ -8,10 +8,16 @@ sims() { until ./solvers.sh python -u -m sim.run_cases "$@" 2>&1 | tee -a sims.l
 sims
 sims --examples
 sims --check
+sims --hard
 sims --coarse .5 .35 .25 .18
 ./solvers.sh python -m sim.compare
 ./gpu_run.sh python -m ml.baselines
 ./train_all.sh
 ./gpu_run.sh python -m ml.trust
 ./gpu_run.sh python -m ml.score
+./gpu_run.sh python -m ml.hard
 python -m ml.export
+# does a second run agree?
+./gpu_run.sh python -m ml.train --name repeat --seeds 0 --epochs 150
+./gpu_run.sh python -m ml.repeat
+./solvers.sh python -m ml.repeat --simulations

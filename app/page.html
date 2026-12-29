@@ -61,6 +61,7 @@ input[type=range]::-moz-range-thumb{width:25px;height:25px;border-radius:50%;bac
 [hidden]{display:none!important}
 @media(max-width:820px){main{padding:18px 0 28px}header,.key,.shapes,.bench,.windows{width:calc(100% - 32px)}.verdict h2{font-size:29px}h1{font-size:36px}header{gap:12px}header p{font-size:19px;flex-basis:100%}.draw{width:100%}
 .windows,.bench{grid-template-columns:1fr}.windows{gap:24px}.key{gap:10px 20px}.shapes h2{width:100%}.shapes button{padding:7px 11px 7px 7px}.hint{font-size:19px}}
+.old{opacity:.3}
 </style>
 </head>
 <body>
@@ -93,7 +94,7 @@ input[type=range]::-moz-range-thumb{width:25px;height:25px;border-radius:50%;bac
 <script>
 const $=id=>document.getElementById(id), NX=192, NY=96, X0=-1.5, X1=4.5, Y0=-1.5, Y1=1.5
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
-let stops=[], examples=[], pick={example:null,points:null}, now=null, asked=0, drawing=null
+let stops=[], examples=[], pick={example:null,points:null}, now=null, asked=0,done=0, drawing=null
 
 const half=new Float32Array(65536)
 for(let i=0;i<65536;i++){const s=i>>15?-1:1,e=(i>>10)&31,f=i&1023;half[i]=s*(e==0?f*2**-24:e==31?0:(1+f/1024)*2**(e-15))}
@@ -163,7 +164,7 @@ function words(){
   const ok=now.trusted&&!now.swinging
   $('verdict').className='verdict'+(ok?'':' doubt')
   $('say').textContent=ok?'You can trust this estimate':"Don't rely on this one"
-  let more=now.swinging?'At this wind the air behind it starts to swing from side to side. The simulation found no steady picture, so there is nothing to compare with.':now.trusted?(now.marks?'Only the striped spots are unsure.':'')
+  let more=now.swinging?'At this wind the air behind it starts to swing from side to side. The simulation found no steady picture, so there is nothing to compare with.':now.trusted?(now.marks?'Only the striped spots are unsure.':'')+(pick.points&&+$('wind').value===stops.length-1?' At this wind, the air behind some shapes starts to swing, and the estimate cannot see that.':'')
     :"The network has not seen anything close enough. Run the full simulation before you decide."
   if(s)more+=` Compared with the simulation, the wind is off by ${pct(s.off_wind)} and the heat by ${pct(s.off_heat)}.`
   $('more').textContent=more.trim()
@@ -171,8 +172,10 @@ function words(){
 
 async function ask(){
   const n=++asked,body={stop:+$('wind').value,...(pick.example?{example:pick.example}:{points:pick.points})}
+  setTimeout(()=>{if(n!=done&&n==asked){now=null;$('verdict').className='verdict';$('say').textContent='Estimating';$('more').textContent=$('cool').textContent=$('t1').textContent=$('t2').textContent='';$('windows').classList.add('old')}},150)
   let r;try{r=await(await fetch('api/estimate',{method:'POST',body:JSON.stringify(body)})).json()}catch{r={error:'The app has stopped. Start it again with python start.py.'}}
   if(n!=asked)return
+  done=n;$('windows').classList.remove('old')
   if(r.error){now=null;$('verdict').className='verdict';$('say').textContent=r.error;$('more').textContent=$('cool').textContent='';if(pick.points)startDrawing(true);return}
   now=r;const warm=+$('warm').value,f=k=>({u:unpack(k.u),v:unpack(k.v),T:unpack(k.T)}),doubt=unpack(r.doubt)
   now.marks=doubt.some(d=>d>r.limit)

@@ -1,6 +1,6 @@
 """How long one simulation takes, at several mesh sizes, one at a time on one processor core. Run it when the laptop is quiet.
 
-FP_CPUS=1 ./solvers.sh python -m sim.bench      -> results/speed_solver.json
+FP_PIN=0 FP_CPUS=1 ./solvers.sh python -m sim.bench      -> results/speed_solver.json
 """
 import json, tempfile, time
 from pathlib import Path
@@ -8,11 +8,12 @@ import numpy as np
 from .run_cases import main_pair
 from .shapes import cases
 
-LEVELS = (1., .5, .35, .25, .18)
+LEVELS = (1., .5, .35, .25)
 
 
 def main():
-    test = [c for c in cases() if c['split'] == 'test']
+    ok = lambda c: all(json.loads(Path(d, c['id'] + '.json').read_text())['ok'] for d in ('data/cases', *(f'data/coarse/{f}' for f in LEVELS[1:])))
+    test = [c for c in cases() if c['split'] == 'test' and ok(c)]         # only cases that settle on every mesh, which favours the solver
     pick = [test[i] for i in np.random.default_rng(1).choice(len(test), 8, replace=False)]
     out = {}
     with tempfile.TemporaryDirectory(dir='/dev/shm') as d:          # once for nothing: compiles FEniCSx forms, fills caches
